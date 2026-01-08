@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>職業普通話教學資源庫</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #f4f4f4;
+            --shelf-color: #e0e0e0;
+            --hover-lift: -10px;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-color);
+            font-family: "Noto Sans TC", sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* 頂部標題區 */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: #fff;
+            width: 100%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #333;
+            font-family: "Noto Serif TC", serif;
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+        }
+
+        p.subtitle {
+            color: #666;
+            margin-top: 10px;
+            font-size: 1rem;
+        }
+
+        /* 書架網格容器 */
+        .bookshelf {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 50px;
+            width: 90%;
+            max-width: 1200px;
+            padding: 20px;
+            margin-bottom: 50px;
+        }
+
+        /* 書本連結區塊 */
+        .book-link {
+            text-decoration: none;
+            color: inherit;
+            perspective: 1000px;
+            display: flex;
+            justify-content: center;
+            cursor: pointer; /* 顯示手型 */
+        }
+
+        /* 書本封面設計 */
+        .book-cover {
+            width: 240px;
+            height: 340px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            border-radius: 4px 8px 8px 4px;
+            box-shadow: 
+                5px 5px 15px rgba(0,0,0,0.15),
+                inset 3px 0 2px rgba(255,255,255,0.2),
+                inset -1px 0 2px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 30px 20px;
+            box-sizing: border-box;
+            background-color: #fff;
+        }
+
+        /* 書脊裝飾 */
+        .book-cover::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 12px;
+            background: linear-gradient(to right, 
+                rgba(255,255,255,0.2) 0%, 
+                rgba(0,0,0,0.1) 20%, 
+                rgba(0,0,0,0.1) 40%, 
+                rgba(255,255,255,0.2) 100%);
+            border-radius: 4px 0 0 4px;
+            z-index: 2;
+        }
+
+        /* 懸停效果 */
+        .book-link:hover .book-cover {
+            transform: translateY(var(--hover-lift)) rotateY(-5deg);
+            box-shadow: 
+                15px 25px 30px rgba(0,0,0,0.2),
+                inset 3px 0 2px rgba(255,255,255,0.2);
+        }
+
+        /* 文字樣式 */
+        .course-code {
+            font-size: 0.9rem;
+            font-weight: bold;
+            opacity: 0.8;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            padding-left: 15px;
+        }
+
+        .book-title {
+            font-family: "Noto Serif TC", serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            line-height: 1.4;
+            padding-left: 15px;
+            text-shadow: 1px 1px 0px rgba(255,255,255,0.2);
+        }
+
+        .course-type {
+            font-size: 0.85rem;
+            padding-left: 15px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+            margin-top: auto;
+        }
+
+        /* 各書本配色風格 */
+        .style-1 { background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%); color: white; }
+        .style-2 { background: linear-gradient(135deg, #134e5e 0%, #71b280 100%); color: white; }
+        .style-3 { background: linear-gradient(135deg, #8d4037 0%, #d7ccc8 100%); color: #3e2723; }
+        .style-3 .book-title { text-shadow: none; color: #3e2723; }
+        .style-4 { background: linear-gradient(135deg, #f09819 0%, #edde5d 100%); color: #4a3b18; }
+        .style-4 .book-title { text-shadow: none; }
+        .style-5 { background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); color: white; }
+        .style-6 { background: linear-gradient(135deg, #232526 0%, #414345 100%); color: white; }
+
+        /* 頁腳 */
+        footer {
+            margin-top: auto;
+            padding: 30px;
+            color: #666;
+            font-size: 1rem;
+            font-family: "Noto Serif TC", serif;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        /* --- 閱讀器模態視窗 (全螢幕閱讀功能) --- */
+        #reader-modal {
+            display: none; /* 預設隱藏 */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 1000;
+            flex-direction: column;
+        }
+
+        #reader-header {
+            height: 50px;
+            background: #333;
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            justify-content: space-between;
+        }
+
+        /* 返回按鈕樣式 */
+        #back-btn {
+            background: #d35400;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.3s;
+        }
+
+        #back-btn:hover {
+            background: #e67e22;
+        }
+
+        #reader-frame {
+            flex: 1;
+            width: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>職業普通話教學資源庫</h1>
+        <p class="subtitle">請選擇下方電子書開始學習</p>
+    </header>
+
+    <div class="bookshelf">
+        
+        <div class="book-link" onclick="openBook('https://winwin1109.github.io/hla2102-my-book/')">
+            <div class="book-cover style-1">
+                <div>
+                    <div class="course-code">HLA2102</div>
+                    <div class="book-title">職業普通話：<br>職場介紹與<br>口頭匯報</div>
+                </div>
+                <div class="course-type">文憑課程</div>
+            </div>
+        </div>
+
+        <div class="book-link" onclick="openBook('https://winwin1109.github.io/hla3057-my-book/')">
+            <div class="book-cover style-2">
+                <div>
+                    <div class="course-code">HLA3057</div>
+                    <div class="book-title">職業普通話：<br>提出建議與<br>小組討論</div>
+                </div>
+                <div class="course-type">文憑課程</div>
+            </div>
+        </div>
+
+        <div class="book-link" onclick="openBook('https://winwin1109.github.io/cla2411-chinese-restaurant-service-book2/')">
+            <div class="book-cover style-3">
+                <div>
+                    <div class="course-code">CLA2411</div>
+                    <div class="book-title">酒店<br>中式餐飲服務</div>
+                </div>
+                <div class="course-type">證書課程</div>
+            </div>
+        </div>
+
+        <div class="book-link" onclick="openBook('https://winwin1109.github.io/cla2409-my-book/')">
+            <div class="book-cover style-4">
+                <div>
+                    <div class="course-code">CLA2409</div>
+                    <div class="book-title">職業普通話：<br>粵菜烹飪</div>
+                </div>
+                <div class="course-type">證書課程</div>
+            </div>
+        </div>
+
+        <div class="book-link" onclick="openBook('https://winwin1109.github.io/cla2410-my-book/')">
+            <div class="book-cover style-5">
+                <div>
+                    <div class="course-code">CLA2410</div>
+                    <div class="book-title">職業普通話：<br>京川滬菜烹飪</div>
+                </div>
+                <div class="course-type">證書課程</div>
+            </div>
+        </div>
+
+        <div class="book-link" onclick="openBook('https://winwin1109.github.io/ila2404-my-book/')">
+            <div class="book-cover style-6">
+                <div>
+                    <div class="course-code">ILA2404</div>
+                    <div class="book-title">職業普通話：<br>西式烹飪</div>
+                </div>
+                <div class="course-type">證書課程</div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        從傳統走向未來
+    </footer>
+
+    <div id="reader-modal">
+        <div id="reader-header">
+            <button id="back-btn" onclick="closeBook()">⬅ 返回書架</button>
+            <span style="font-size: 14px; color: #ccc;"></span>
+        </div>
+        <iframe id="reader-frame" src=""></iframe>
+    </div>
+
+    <script>
+        function openBook(url) {
+            const modal = document.getElementById('reader-modal');
+            const frame = document.getElementById('reader-frame');
+            
+            // 設定 iframe 網址
+            frame.src = url;
+            
+            // 顯示閱讀視窗
+            modal.style.display = 'flex';
+            
+            // 鎖定背景捲動
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeBook() {
+            const modal = document.getElementById('reader-modal');
+            const frame = document.getElementById('reader-frame');
+            
+            // 清除網址以停止內容播放
+            frame.src = '';
+            
+            // 隱藏閱讀視窗
+            modal.style.display = 'none';
+            
+            // 恢復背景捲動
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+
+</body>
+</html>
